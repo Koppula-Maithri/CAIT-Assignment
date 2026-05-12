@@ -1,0 +1,130 @@
+<main class="shell">
+  <section class="hero panel">
+    <div class="hero-copy">
+      <span class="eyebrow">Full-stack CRUD dashboard</span>
+      <h1>Project Manager</h1>
+      <p>
+        Track work cleanly from one place. Create projects, assign owners, set priorities, and keep deadlines visible.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" class="btn btn-light action-button" (click)="startCreate()">New project</button>
+        <button type="button" class="btn btn-outline-light action-button" (click)="loadProjects()">Refresh</button>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card">
+          <span>{{ projects.length }}</span>
+          <small>Total projects</small>
+        </article>
+        <article class="stat-card">
+          <span>{{ activeCount }}</span>
+          <small>Active items</small>
+        </article>
+        <article class="stat-card">
+          <span>{{ doneCount }}</span>
+          <small>Completed</small>
+        </article>
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <div class="meta-chip">Angular frontend</div>
+      <div class="meta-chip">Spring Boot API</div>
+      <div class="meta-chip">H2 database</div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <aside class="panel form-panel">
+      <div class="panel-header">
+        <div>
+          <span class="section-kicker">Project form</span>
+          <h2>{{ editingProjectId === null ? 'Create a project' : 'Edit project' }}</h2>
+        </div>
+        <button type="button" class="text-button" (click)="startCreate()">Clear</button>
+      </div>
+
+      <form #projectForm="ngForm" (ngSubmit)="saveProject()" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            <span>Title</span>
+            <input name="title" class="form-control" [(ngModel)]="form.title" required maxlength="120" placeholder="Website Redesign" />
+          </label>
+
+          <label class="field">
+            <span>Owner</span>
+            <input name="ownerName" class="form-control" [(ngModel)]="form.ownerName" required maxlength="120" placeholder="Anika" />
+          </label>
+
+          <label class="field field-full">
+            <span>Description</span>
+            <textarea name="description" class="form-control" [(ngModel)]="form.description" rows="4" maxlength="1000" placeholder="Add the project brief here."></textarea>
+          </label>
+
+          <label class="field">
+            <span>Status</span>
+            <select name="status" class="form-select" [(ngModel)]="form.status" required>
+              <option *ngFor="let item of projectStatuses" [ngValue]="item.value">{{ item.label }}</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Priority</span>
+            <input name="priority" type="number" class="form-control" [(ngModel)]="form.priority" min="1" max="5" required />
+          </label>
+
+          <label class="field field-full">
+            <span>Due date</span>
+            <input name="dueDate" type="date" class="form-control" [(ngModel)]="form.dueDate" required />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary submit-button" [disabled]="projectForm.invalid || isSaving">
+            {{ isSaving ? 'Saving...' : editingProjectId === null ? 'Create project' : 'Update project' }}
+          </button>
+        </div>
+      </form>
+
+      <p class="feedback success" *ngIf="successMessage">{{ successMessage }}</p>
+      <p class="feedback error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    </aside>
+
+    <section class="panel list-panel">
+      <div class="panel-header">
+        <div>
+          <span class="section-kicker">Project list</span>
+          <h2>All projects</h2>
+        </div>
+        <button type="button" class="text-button" (click)="loadProjects()">Reload</button>
+      </div>
+
+      <div class="loading-state" *ngIf="isLoading">Loading projects...</div>
+      <div class="loading-state empty-state" *ngIf="!isLoading && projects.length === 0">No projects yet. Start by creating one.</div>
+
+      <div class="project-list" *ngIf="!isLoading && projects.length > 0">
+        <article class="project-card" *ngFor="let project of projects">
+          <div class="project-card-top">
+            <div>
+              <h3>{{ project.title }}</h3>
+              <p>{{ project.description || 'No description provided.' }}</p>
+            </div>
+            <span class="status-pill" [ngClass]="statusClass(project.status)">{{ statusLabel(project.status) }}</span>
+          </div>
+
+          <div class="project-meta">
+            <span><strong>Owner</strong> {{ project.ownerName }}</span>
+            <span><strong>Priority</strong> {{ project.priority }}/5</span>
+            <span><strong>Due</strong> {{ project.dueDate | date: 'mediumDate' }}</span>
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="editProject(project)">Edit</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteProject(project)">Delete</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </section>
+</main>
